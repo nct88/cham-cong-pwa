@@ -1,0 +1,2061 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chấm công - DŨNG MOBILE</title>
+    <meta name="theme-color" content="#2563eb">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="android/android-launchericon-192-192.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-start: #2563eb;
+            --bg-end: #1d4ed8;
+            --page-bg: #eef2f7;
+            --card-radius: 10px;
+            --card-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+            --border-color: #e5e7eb;
+            --text-main: #1f2937;
+            --text-soft: #6b7280;
+            --success-bg: #d1fae5;
+            --success-text: #065f46;
+            --error-bg: #fee2e2;
+            --error-text: #991b1b;
+            --warning-bg: #fef3c7;
+            --warning-text: #92400e;
+            --tab-control-height: 40px;
+            --button-control-height: 44px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--page-bg);
+            min-height: 100vh;
+            min-height: 100dvh;
+            color: var(--text-main);
+            padding-bottom: 0;
+        }
+
+        button {
+            text-transform: uppercase;
+        }
+
+        .ui-icon-sprite {
+            position: absolute;
+            width: 0;
+            height: 0;
+            overflow: hidden;
+        }
+
+        .ui-icon {
+            width: 18px;
+            height: 18px;
+            flex: 0 0 auto;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            vertical-align: -3px;
+        }
+
+        .login-header h1 {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .login-header h1 .ui-icon {
+            width: 24px;
+            height: 24px;
+        }
+
+        .section-title > .ui-icon,
+        h3 > .ui-icon {
+            margin-right: 6px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 16px 12px 12px;
+            min-height: 100vh;
+            min-height: 100dvh;
+        }
+
+        #loginScreen,
+        #checkinScreen {
+            display: none;
+        }
+
+        #loginScreen {
+            min-height: calc(100vh - 28px);
+            min-height: calc(100dvh - 28px);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .screen-stack {
+            display: grid;
+            gap: 10px;
+        }
+
+        /* Grid item mặc định min-width:auto — nếu 1 phần tử con (vd <select> chữ dài) có
+           min-content vượt viewport sẽ kéo giãn cả cột lưới, gây tràn ngang toàn trang.
+           min-width:0 cho phép card tự co lại, phần tử con overflow cục bộ thay vì cả trang. */
+        .screen-stack > * {
+            min-width: 0;
+        }
+
+        .login-card,
+        .panel,
+        .card {
+            background: #fff;
+            border-radius: var(--card-radius);
+            box-shadow: var(--card-shadow);
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 460px;
+            padding: 26px 22px;
+            margin-top: 0;
+            border: 1px solid #dbe3ef;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .login-header h1 {
+            color: var(--bg-start);
+            font-size: 28px;
+            margin-bottom: 6px;
+        }
+
+        .login-header p {
+            color: var(--text-soft);
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 7px;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 13px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--bg-start);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+        }
+
+        .btn {
+            width: 100%;
+            min-height: var(--button-control-height);
+            padding: 10px 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.15s, opacity 0.15s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:active {
+            transform: scale(0.985);
+        }
+
+        .btn:disabled,
+        .btn-disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .btn-primary {
+            background: var(--bg-start);
+            color: #fff;
+        }
+
+        .btn-in {
+            background: #16a34a;
+            color: #fff;
+        }
+
+        .btn-out {
+            background: #dc2626;
+            color: #fff;
+        }
+
+        .btn-logout {
+            background: #f3f4f6;
+            color: #4b5563;
+        }
+
+        .panel,
+        .card {
+            padding: 14px 12px;
+        }
+
+        .header-grid {
+            display: grid;
+            gap: 10px;
+        }
+
+        .user-info {
+            display: grid;
+            gap: 4px;
+        }
+
+        .user-name {
+            font-size: 22px;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .user-role,
+        .user-branch {
+            font-size: 14px;
+            color: var(--text-soft);
+        }
+
+        .location-status {
+            margin-top: 6px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-align: center;
+        }
+
+        .location-status.checking {
+            background: var(--warning-bg);
+            color: var(--warning-text);
+        }
+
+        .location-status.inside {
+            background: var(--success-bg);
+            color: var(--success-text);
+        }
+
+        .location-status.outside {
+            background: var(--error-bg);
+            color: var(--error-text);
+        }
+
+        .helper-box {
+            display: none;
+            margin-top: 6px;
+            padding: 10px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.14);
+        }
+
+        .helper-box p {
+            font-size: 13px;
+            line-height: 1.55;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+
+        .clock {
+            font-size: 40px;
+            font-weight: 800;
+            text-align: center;
+            color: var(--bg-start);
+            margin-bottom: 16px;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 1px;
+        }
+
+        .section-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .shift-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .shift-selector input[type="radio"] {
+            display: none;
+        }
+
+        .shift-option {
+            min-height: 54px;
+            padding: 10px 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+            font-weight: 700;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .shift-option span {
+            font-size: 15px;
+            color: var(--text-main);
+        }
+
+        .shift-selector input[type="radio"]:checked + .shift-option {
+            background: var(--bg-start);
+            border-color: var(--bg-start);
+            box-shadow: 0 8px 18px rgba(37, 99, 235, 0.22);
+        }
+
+        .shift-selector input[type="radio"]:checked + .shift-option span {
+            color: #fff;
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 10px;
+            position: sticky;
+            bottom: 0;
+            background: #fff;
+            padding-top: 8px;
+            z-index: 2;
+            border-top: 1px solid #eef2f7;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+            text-align: center;
+            font-weight: 600;
+            display: none;
+            white-space: pre-line;
+            line-height: 1.5;
+            font-size: 14px;
+        }
+
+        .message.success {
+            background: var(--success-bg);
+            color: var(--success-text);
+        }
+
+        .message.error {
+            background: var(--error-bg);
+            color: var(--error-text);
+        }
+
+        .guide-wrap {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 14px;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: #f8fafc;
+        }
+
+        .guide-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 8px;
+        }
+
+        .guide-chip {
+            padding: 10px;
+            border-radius: 8px;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            display: grid;
+            gap: 4px;
+        }
+
+        .guide-chip strong {
+            font-size: 14px;
+        }
+
+        .guide-chip span,
+        .guide-empty {
+            font-size: 13px;
+            color: var(--text-soft);
+        }
+
+        .guide-notes {
+            margin-left: 18px;
+            display: grid;
+            gap: 6px;
+            color: #475569;
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        .history h3 {
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .history-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .history-toolbar h3 {
+            margin-bottom: 0;
+        }
+
+        .history-date-picker {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Lịch dropdown chuẩn Việt Nam (thay cho input[type=date] mặc định của trình duyệt) */
+        .vn-datepicker {
+            position: relative;
+        }
+
+        label > .vn-datepicker {
+            margin-top: 4px;
+        }
+
+        .vn-datepicker-trigger {
+            display: inline-flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            width: 100%;
+            min-height: var(--button-control-height);
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: #fff;
+            color: var(--text-main);
+            font-size: 14px;
+            font-family: inherit;
+            cursor: pointer;
+            line-height: 1.2;
+        }
+
+        .vn-datepicker-trigger:hover {
+            border-color: var(--bg-start);
+        }
+
+        .vn-datepicker-trigger.vn-open {
+            border-color: var(--bg-start);
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+        }
+
+        .vn-datepicker-value {
+            min-width: 78px;
+            text-align: left;
+        }
+
+        .vn-datepicker-icon {
+            display: inline-flex;
+            align-items: center;
+            font-size: 13px;
+        }
+
+        .vn-datepicker-icon .ui-icon {
+            width: 16px;
+            height: 16px;
+            display: block;
+        }
+
+        .vn-datepicker-panel {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            z-index: 20;
+            width: 260px;
+            max-width: min(260px, calc(100vw - 32px));
+            background: #fff;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--card-shadow);
+            padding: 10px;
+        }
+
+        .vn-datepicker-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .vn-month-label {
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .vn-nav {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 6px;
+            background: #f1f5f9;
+            color: var(--text-main);
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .vn-nav:hover {
+            background: #e2e8f0;
+        }
+
+        .vn-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-soft);
+            margin-bottom: 4px;
+        }
+
+        .vn-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 2px;
+        }
+
+        .vn-day {
+            min-height: 32px;
+            border: none;
+            background: transparent;
+            padding: 0;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            color: var(--text-main);
+        }
+
+        .vn-day:hover:not(:disabled) {
+            background: #eef2ff;
+        }
+
+        .vn-day-empty {
+            cursor: default;
+        }
+
+        .vn-day-today {
+            box-shadow: inset 0 0 0 1px var(--bg-start);
+            font-weight: 700;
+        }
+
+        .vn-day-selected {
+            background: var(--bg-start);
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .vn-day-disabled {
+            color: #cbd5e1;
+            cursor: not-allowed;
+        }
+
+        .vn-datepicker-footer {
+            margin-top: 8px;
+            text-align: center;
+        }
+
+        .vn-today-btn {
+            min-height: 36px;
+            border: none;
+            background: none;
+            color: var(--bg-start);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 4px 8px;
+        }
+
+        .vn-today-btn:hover {
+            text-decoration: underline;
+        }
+
+        .vn-done-btn {
+            min-height: 36px;
+            border: none;
+            border-radius: 6px;
+            background: var(--bg-start);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 6px 14px;
+        }
+
+        .vn-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .vn-chips:empty {
+            display: none;
+        }
+
+        .vn-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 6px 5px 10px;
+            border-radius: 999px;
+            background: #e0e7ff;
+            color: #4338ca;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .vn-chip-remove {
+            border: none;
+            background: rgba(67, 56, 202, 0.15);
+            color: #4338ca;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            font-size: 13px;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        #history {
+            display: grid;
+            gap: 10px;
+            max-height: 420px;
+            overflow-y: auto;
+            padding-right: 2px;
+        }
+
+        .history-empty {
+            text-align: center;
+            color: #9ca3af;
+            padding: 18px 0;
+        }
+
+        .history-item {
+            padding: 12px;
+            border-radius: 8px;
+            background: #f8fafc;
+            border-left: 4px solid #007bff;
+            box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.12);
+        }
+
+        .history-item.checkin-in {
+            background: #ecfdf5;
+            border-left-color: #22c55e;
+        }
+
+        .history-item.checkin-out {
+            background: #fff7ed;
+            border-left-color: #f97316;
+        }
+
+        .history-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .history-row-top {
+            margin-bottom: 6px;
+        }
+
+        .history-title {
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .history-detail {
+            font-size: 13px;
+            color: #4b5563;
+            margin-top: 4px;
+            line-height: 1.5;
+            word-break: normal;
+            overflow-wrap: break-word;
+        }
+
+        .history-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px 8px;
+            border-radius: 999px;
+            background: #e0e7ff;
+            color: #4338ca;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .history-badges {
+            display: inline-flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .history-badge-warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .history-badge-muted {
+            background: #e5e7eb;
+            color: #4b5563;
+        }
+
+        .admin-panel {
+            display: none;
+        }
+
+        .admin-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .admin-toolbar h3 {
+            font-size: 16px;
+        }
+
+        .btn-small {
+            width: auto;
+            min-height: var(--button-control-height);
+            padding: 8px 10px;
+            font-size: 13px;
+        }
+
+        .admin-branch {
+            display: grid;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .admin-branch-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--bg-start);
+        }
+
+        .admin-group {
+            display: grid;
+            gap: 8px;
+        }
+
+        .admin-group-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: #334155;
+        }
+
+        .admin-person {
+            padding: 10px;
+            border: 1px solid #e2e8f0;
+            border-left: 4px solid #94a3b8;
+            border-radius: 8px;
+            background: #f8fafc;
+            display: grid;
+            gap: 6px;
+        }
+
+        .admin-person.worked {
+            border-left-color: #16a34a;
+            background: #f0fdf4;
+        }
+
+        .admin-person.no_checkin {
+            border-left-color: #dc2626;
+            background: #fff1f2;
+        }
+
+        .admin-person.off_inferred {
+            border-left-color: #f59e0b;
+            background: #fffbeb;
+        }
+
+        .admin-person-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .admin-person-name {
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .admin-person-meta,
+        .admin-person-lines {
+            font-size: 12px;
+            color: #475569;
+            line-height: 1.55;
+        }
+
+        .admin-status {
+            white-space: nowrap;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 15px;
+            height: 15px;
+            border: 3px solid rgba(0, 0, 0, 0.1);
+            border-top-color: currentColor;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        #history::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #history::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 999px;
+        }
+
+        #history::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 999px;
+        }
+
+        @media (max-width: 520px) {
+            .container {
+                padding: 12px 10px 10px;
+            }
+
+            #loginScreen {
+                min-height: calc(100vh - 22px);
+                min-height: calc(100dvh - 22px);
+            }
+
+            .login-card {
+                max-width: 100%;
+                padding: 22px 16px;
+                border-radius: 12px;
+            }
+
+            .clock {
+                font-size: 34px;
+            }
+
+            .action-buttons,
+            .shift-selector {
+                gap: 6px;
+            }
+
+            .btn {
+                padding: 13px 12px;
+            }
+        }
+
+        @media (max-width: 359px) {
+            .container {
+                padding: 10px 6px 6px;
+            }
+
+            .shift-option {
+                min-height: 48px;
+                padding: 8px 4px;
+            }
+
+            .shift-option span {
+                font-size: 13px;
+            }
+
+            .clock {
+                font-size: 30px;
+            }
+        }
+
+        @media (min-width: 600px) {
+            .container {
+                max-width: 560px;
+                margin: 0 auto;
+            }
+        }
+
+        /* Mobile app shell: mỗi lần chỉ hiển thị một luồng công việc, điều hướng luôn trong tầm ngón cái. */
+        [hidden] {
+            display: none !important;
+        }
+
+        body {
+            background:
+                radial-gradient(circle at 50% -120px, rgba(37, 99, 235, 0.13), transparent 360px),
+                var(--page-bg);
+        }
+
+        .container {
+            padding-bottom: calc(104px + env(safe-area-inset-bottom));
+        }
+
+        #checkinScreen {
+            width: 100%;
+        }
+
+        .app-header {
+            padding: 12px 14px;
+            margin-bottom: 10px;
+            border: 1px solid rgba(226, 232, 240, 0.85);
+        }
+
+        .app-header .header-grid {
+            gap: 8px;
+        }
+
+        .app-header .user-info {
+            flex: 1;
+            min-width: 0;
+            gap: 3px;
+        }
+
+        .user-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .profile-shortcut {
+            display: inline-flex;
+            flex: 0 0 42px;
+            width: 42px;
+            height: 42px;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #dbe3ef;
+            border-radius: 14px;
+            background: #f8fafc;
+            color: #475569;
+            cursor: pointer;
+        }
+
+        .profile-shortcut svg {
+            width: 21px;
+            height: 21px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.9;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .app-header .user-name {
+            font-size: 20px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .user-meta {
+            display: flex;
+            align-items: center;
+            flex-wrap: nowrap;
+            min-width: 0;
+            overflow: hidden;
+            gap: 5px;
+            color: var(--text-soft);
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .user-meta .user-role,
+        .user-meta .user-branch {
+            min-width: 0;
+            overflow: hidden;
+            font-size: inherit;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .user-meta .user-role {
+            max-width: 42%;
+        }
+
+        .user-meta .user-branch {
+            flex: 1;
+        }
+
+        .app-header .location-status {
+            margin-top: 0;
+            padding: 8px 10px;
+            min-height: 38px;
+            font-size: 12.5px;
+            line-height: 1.35;
+            max-height: 54px;
+            overflow: hidden;
+        }
+
+        .tab-panels,
+        .app-tab-panel,
+        .request-panel {
+            min-width: 0;
+        }
+
+        .app-tab-panel:not(.is-active),
+        .request-panel:not(.is-active) {
+            display: none;
+        }
+
+        .attendance-card {
+            padding: 14px;
+        }
+
+        .clock-label {
+            margin-bottom: 2px;
+            color: var(--text-soft);
+            font-size: 12px;
+            font-weight: 700;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .attendance-card .clock {
+            margin-bottom: 12px;
+            line-height: 1.1;
+        }
+
+        .attendance-card .guide-wrap {
+            gap: 8px;
+            margin-bottom: 12px;
+            padding: 10px;
+        }
+
+        .attendance-task-tabs {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 4px;
+            margin-bottom: 8px;
+            padding: 3px;
+            border-radius: 10px;
+            background: #e8edf5;
+        }
+
+        .attendance-task-tab {
+            height: var(--tab-control-height);
+            min-height: var(--tab-control-height);
+            padding: 6px 8px;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: #64748b;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .attendance-task-tab.is-active {
+            background: #fff;
+            color: var(--bg-start);
+            box-shadow: 0 3px 9px rgba(15, 23, 42, 0.1);
+        }
+
+        .attendance-mode-panel:not(.is-active) {
+            display: none;
+        }
+
+        .attendance-card.is-swap-mode .clock-label,
+        .attendance-card.is-swap-mode .clock,
+        .attendance-card.is-swap-mode .guide-wrap,
+        .attendance-card.is-swap-mode #adminTestProfileWrap {
+            display: none !important;
+        }
+
+        .attendance-card .guide-wrap .section-title {
+            margin-bottom: 0;
+        }
+
+        .attendance-card .guide-list {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 6px;
+        }
+
+        .attendance-card .guide-chip {
+            min-width: 0;
+            padding: 8px 6px;
+            gap: 2px;
+            text-align: center;
+        }
+
+        .attendance-card .guide-chip strong,
+        .attendance-card .guide-chip span {
+            overflow-wrap: anywhere;
+        }
+
+        .guide-note-disclosure {
+            color: #475569;
+            font-size: 12px;
+        }
+
+        .guide-note-disclosure summary {
+            width: fit-content;
+            color: var(--bg-start);
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .guide-note-disclosure .guide-notes {
+            margin-top: 8px;
+        }
+
+        .shift-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .attendance-card .shift-selector {
+            margin-bottom: 10px;
+        }
+
+        .attendance-card .shift-option {
+            min-height: 50px;
+        }
+
+        .attendance-card .action-buttons {
+            position: static;
+            margin-bottom: 0;
+            padding-top: 0;
+            border-top: 0;
+        }
+
+        .attendance-card .action-buttons .btn {
+            min-height: 48px;
+            font-size: 16px;
+        }
+
+        .action-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.16);
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 2px 2px 12px;
+        }
+
+        .section-heading h2,
+        .history-toolbar h2 {
+            font-size: 22px;
+            line-height: 1.2;
+        }
+
+        .section-heading > p {
+            max-width: 230px;
+            color: var(--text-soft);
+            font-size: 12px;
+            line-height: 1.45;
+            text-align: right;
+        }
+
+        .eyebrow {
+            margin-bottom: 3px;
+            color: var(--bg-start);
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .segmented-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 4px;
+            margin-bottom: 10px;
+            padding: 4px;
+            border: 1px solid #dbe3ef;
+            border-radius: 12px;
+            background: #e8edf5;
+        }
+
+        .admin-segments {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .request-type-tabs {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .swap-mode-tabs {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            margin-top: 12px;
+        }
+
+        .swap-mode-panel:not(.is-active) {
+            display: none;
+        }
+
+        .registered-shift-notice {
+            min-width: 0;
+            padding: 3px 7px;
+            border-radius: 999px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            font-size: 10px;
+            font-weight: 700;
+            line-height: 1.3;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .shift-option.is-registered {
+            border-color: #60a5fa;
+        }
+
+        .segment-button {
+            height: var(--tab-control-height);
+            min-height: var(--tab-control-height);
+            padding: 8px 6px;
+            border: 0;
+            border-radius: 9px;
+            background: transparent;
+            color: #64748b;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .segment-button.is-active {
+            background: #fff;
+            color: var(--bg-start);
+            box-shadow: 0 3px 9px rgba(15, 23, 42, 0.1);
+        }
+
+        .request-panel .card,
+        .profile-actions {
+            border: 1px solid rgba(226, 232, 240, 0.85);
+        }
+
+        .request-panel h3,
+        #adminAuditCard h3 {
+            margin-bottom: 6px;
+            font-size: 17px;
+        }
+
+        .form-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .form-stack select,
+        .admin-profile-select {
+            width: 100%;
+            max-width: 100%;
+            border: 1px solid var(--border-color);
+            background: #fff;
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 16px;
+        }
+
+        #swapCard select {
+            height: var(--button-control-height);
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+        }
+
+        /* Giữ mũi tên dropdown cách viền phải đủ rộng trên mọi trình duyệt/mobile. */
+        select:not([multiple]) {
+            appearance: none;
+            -webkit-appearance: none;
+            padding-right: 38px !important;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 16px 16px;
+        }
+
+        .form-stack > .btn,
+        .profile-actions > .btn {
+            width: 100%;
+            min-height: var(--button-control-height);
+        }
+
+        .request-list {
+            display: grid;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .history-item.request-record {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            padding: 8px;
+        }
+
+        .request-record-content {
+            display: grid;
+            min-width: 0;
+            gap: 2px;
+            line-height: 1.25;
+        }
+
+        .request-record-date {
+            color: var(--text-soft);
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .request-record-detail {
+            display: grid;
+            min-width: 0;
+            gap: 1px;
+            font-size: 14px;
+            line-height: 1.35;
+            overflow-wrap: anywhere;
+            word-break: normal;
+        }
+
+        .request-record-action {
+            min-height: 36px;
+            padding: 6px 10px;
+            align-self: center;
+        }
+
+        .shift-swap-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .history-toolbar {
+            align-items: flex-start;
+        }
+
+        .history-toolbar h2 {
+            margin-bottom: 0;
+        }
+
+        .history-date-picker {
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .profile-actions {
+            display: grid;
+            gap: 12px;
+        }
+
+        .profile-identity {
+            display: grid;
+            gap: 4px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .profile-identity strong {
+            font-size: 18px;
+            overflow-wrap: anywhere;
+        }
+
+        .profile-identity span {
+            color: var(--text-soft);
+            font-size: 13px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .profile-action-copy {
+            display: grid;
+            gap: 4px;
+        }
+
+        .profile-action-copy strong {
+            font-size: 17px;
+        }
+
+        .profile-action-copy span {
+            color: var(--text-soft);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .audit-date-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            left: 50%;
+            bottom: calc(8px + env(safe-area-inset-bottom));
+            z-index: 60;
+            display: grid;
+            grid-auto-flow: column;
+            grid-auto-columns: minmax(0, 1fr);
+            width: min(540px, calc(100% - 20px));
+            min-height: 68px;
+            padding: 6px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.78);
+            border-radius: 24px;
+            background: rgba(248, 250, 252, 0.82);
+            box-shadow:
+                0 18px 38px rgba(15, 23, 42, 0.2),
+                0 4px 12px rgba(15, 23, 42, 0.12),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            transform: translateX(-50%);
+            backdrop-filter: blur(22px) saturate(155%);
+            -webkit-backdrop-filter: blur(22px) saturate(155%);
+        }
+
+        .bottom-nav::before {
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            border-radius: inherit;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.54), rgba(255, 255, 255, 0.08));
+            content: '';
+            pointer-events: none;
+        }
+
+        .bottom-nav-item {
+            position: relative;
+            display: flex;
+            min-width: 0;
+            min-height: 54px;
+            padding: 5px 2px;
+            border: 0;
+            border-radius: 17px;
+            background: transparent;
+            color: #64748b;
+            font: inherit;
+            cursor: pointer;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+        }
+
+        .bottom-nav-item svg {
+            width: 22px;
+            height: 22px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.9;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .bottom-nav-item span {
+            max-width: 100%;
+            overflow: hidden;
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 1.1;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .bottom-nav-item.is-active {
+            background: rgba(219, 234, 254, 0.9);
+            color: var(--bg-start);
+            box-shadow:
+                0 5px 13px rgba(37, 99, 235, 0.13),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        }
+
+        .bottom-nav-item.is-active::before {
+            position: absolute;
+            top: 3px;
+            width: 18px;
+            height: 3px;
+            border-radius: 99px;
+            background: currentColor;
+            content: '';
+        }
+
+        .bottom-nav-item:focus-visible,
+        .segment-button:focus-visible,
+        .attendance-task-tab:focus-visible,
+        .profile-shortcut:focus-visible,
+        .guide-note-disclosure summary:focus-visible {
+            outline: 3px solid rgba(37, 99, 235, 0.28);
+            outline-offset: 2px;
+        }
+
+        #checkinScreen > .app-toast {
+            position: fixed;
+            top: calc(12px + env(safe-area-inset-top));
+            right: 12px;
+            bottom: auto;
+            left: 12px;
+            z-index: 70;
+            width: min(536px, calc(100% - 24px));
+            margin: 0 auto;
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.2);
+        }
+
+        .vn-datepicker-panel {
+            z-index: 80;
+        }
+
+        @media (max-width: 520px) {
+            .container {
+                padding: 8px 8px calc(102px + env(safe-area-inset-bottom));
+            }
+
+            .btn {
+                padding: 10px 12px;
+            }
+
+            .app-header {
+                padding: 10px 12px;
+                margin-bottom: 8px;
+                border-radius: 12px;
+            }
+
+            .app-header .user-name {
+                font-size: 18px;
+            }
+
+            .user-meta {
+                font-size: 12px;
+            }
+
+            .attendance-card {
+                padding: 12px;
+                border-radius: 12px;
+            }
+
+            .attendance-card .clock {
+                margin-bottom: 10px;
+                font-size: 36px;
+            }
+
+            .attendance-card .guide-wrap {
+                margin-bottom: 10px;
+                padding: 9px;
+            }
+
+            .attendance-card .guide-chip strong {
+                font-size: 12px;
+            }
+
+            .attendance-card .guide-chip span {
+                font-size: 11px;
+            }
+
+            .attendance-card .shift-selector {
+                margin-bottom: 8px;
+            }
+
+            .attendance-card .shift-option {
+                min-height: 48px;
+                padding: 8px 5px;
+            }
+
+            .attendance-card .action-buttons .btn {
+                min-height: 48px;
+                padding: 10px 8px;
+            }
+
+            .section-heading {
+                display: block;
+                margin: 2px 2px 10px;
+            }
+
+            .section-heading h2,
+            .history-toolbar h2 {
+                font-size: 20px;
+            }
+
+            .section-heading > p {
+                max-width: none;
+                margin-top: 4px;
+                text-align: left;
+            }
+
+            .history-toolbar {
+                display: grid;
+            }
+
+            .history-date-picker {
+                justify-content: flex-start;
+            }
+
+            .bottom-nav {
+                border-radius: 22px;
+            }
+        }
+
+        @media (max-width: 359px) {
+            .container {
+                padding-right: 6px;
+                padding-left: 6px;
+            }
+
+            .attendance-card .clock {
+                font-size: 32px;
+            }
+
+            .attendance-task-tabs {
+                margin-bottom: 2px;
+                padding: 2px;
+            }
+
+            .attendance-task-tab {
+                padding: 4px 7px;
+            }
+
+            .attendance-card .clock {
+                margin-bottom: 8px;
+            }
+
+            .attendance-card .guide-wrap {
+                margin-bottom: 8px;
+            }
+
+            .bottom-nav {
+                padding-right: 4px;
+                padding-left: 4px;
+            }
+
+            .bottom-nav-item span {
+                font-size: 10px;
+            }
+
+            .bottom-nav:has(#tabAdmin:not([hidden])) .bottom-nav-item span {
+                display: flex;
+                height: 19px;
+                align-items: center;
+                justify-content: center;
+                font-size: 9px;
+                line-height: 1;
+                text-align: center;
+                text-overflow: clip;
+                white-space: normal;
+            }
+
+            .section-heading > p {
+                display: none;
+            }
+
+            .app-tab-panel[data-tab-panel="requests"] .section-heading {
+                display: none;
+            }
+
+            .request-panel .card {
+                padding: 12px 10px;
+            }
+
+            #swapCard .form-stack {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+                margin-top: 0;
+            }
+
+            #swapCard .form-stack label {
+                margin-bottom: 0;
+            }
+
+            #swapCard .swap-mode-panel.is-active {
+                display: contents;
+            }
+
+            #swapCard .shift-swap-grid {
+                grid-column: 1 / -1;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 6px;
+            }
+
+            #swapCard .swap-mode-panel.is-active > .btn {
+                grid-column: 1 / -1;
+                margin-top: 0 !important;
+            }
+
+            .swap-mode-tabs {
+                margin-top: 0;
+                margin-bottom: 8px;
+                padding: 2px;
+            }
+
+            .attendance-card.is-swap-mode .attendance-task-tabs {
+                margin-bottom: 8px;
+            }
+
+            .swap-mode-tabs .segment-button {
+                font-size: 12px;
+                white-space: nowrap;
+            }
+
+            #swapCard .request-list {
+                margin-top: 8px;
+            }
+
+            .request-list .history-item.request-record {
+                padding: 8px 6px;
+            }
+
+            .request-list .request-record-action {
+                min-height: 36px;
+                padding-top: 6px;
+                padding-bottom: 6px;
+            }
+
+            .attendance-mode-panel[data-attendance-mode-panel="checkin"] .shift-title {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <svg class="ui-icon-sprite" aria-hidden="true" focusable="false">
+        <symbol id="ui-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></symbol>
+        <symbol id="ui-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"></path><circle cx="12" cy="10" r="2.5"></circle></symbol>
+        <symbol id="ui-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"></path><path d="M7.5 15h9"></path></symbol>
+        <symbol id="ui-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 11h18"></path></symbol>
+        <symbol id="ui-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></symbol>
+        <symbol id="ui-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></symbol>
+        <symbol id="ui-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="m16 8-2 6-6 2 2-6 6-2Z"></path></symbol>
+        <symbol id="ui-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></symbol>
+    </svg>
+    <div class="container">
+        <div id="loginScreen">
+            <div class="login-card">
+                <div class="login-header">
+                    <h1><svg class="ui-icon" aria-hidden="true"><use href="#ui-lock"></use></svg>Đăng nhập</h1>
+                    <p>Hệ thống chấm công DŨNG MOBILE</p>
+                </div>
+                <div id="messageLogin" class="message"></div>
+                <div class="form-group">
+                    <label for="username">Tên đăng nhập</label>
+                    <input type="text" id="username" placeholder="Nhập tên đăng nhập" autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label for="password">Mật khẩu</label>
+                    <input type="password" id="password" placeholder="Nhập mật khẩu" autocomplete="current-password">
+                </div>
+                <button class="btn btn-primary" onclick="login()">Đăng nhập</button>
+            </div>
+        </div>
+
+        <div id="checkinScreen">
+            <header class="panel app-header">
+                <div class="header-grid">
+                    <div class="user-info">
+                        <div class="user-name" id="userName">Nhân viên</div>
+                        <div class="user-meta">
+                            <span class="user-role" id="userRole">Bộ phận</span>
+                            <span aria-hidden="true">•</span>
+                            <span class="user-branch" id="userBranch">Chi nhánh</span>
+                        </div>
+                    </div>
+                    <div class="location-status checking" id="locationStatus" aria-live="polite">
+                        <span class="spinner"></span> Đang kiểm tra vị trí...
+                    </div>
+                    <div id="gpsSafariHelper" class="helper-box">
+                        <p id="gpsSafariText"></p>
+                        <button id="gpsSafariButton" class="btn btn-primary" style="display:none;" onclick="requestGPSPermission(true)"><svg class="ui-icon" aria-hidden="true"><use href="#ui-map-pin"></use></svg>Bật GPS trên Safari</button>
+                    </div>
+                </div>
+            </header>
+
+            <div id="messageCheckin" class="message app-toast" role="status" aria-live="polite"></div>
+
+            <main class="tab-panels">
+                <section class="app-tab-panel is-active" data-tab-panel="attendance" aria-labelledby="tabAttendance">
+                    <div class="card attendance-card">
+                        <div class="attendance-task-tabs" role="tablist" aria-label="Chấm công hoặc đổi ca">
+                            <button type="button" class="attendance-task-tab is-active" data-attendance-mode="checkin" role="tab" aria-selected="true">Chấm công</button>
+                            <button type="button" class="attendance-task-tab" data-attendance-mode="swap" role="tab" aria-selected="false">Đổi ca</button>
+                        </div>
+
+                        <div class="attendance-mode-panel is-active" data-attendance-mode-panel="checkin">
+                        <div class="clock-label">Bây giờ</div>
+                        <div class="clock" id="clock">00:00:00</div>
+
+                        <div class="guide-wrap">
+                            <div class="section-title">Khung giờ ca hôm nay</div>
+                            <div class="guide-list" id="shiftGuideList"></div>
+                            <details class="guide-note-disclosure">
+                                <summary>Xem lưu ý ca làm việc</summary>
+                                <ul class="guide-notes" id="shiftGuideNotes"></ul>
+                            </details>
+                        </div>
+
+                        <div id="adminTestProfileWrap" style="display:none; margin-bottom:12px;">
+                            <div class="section-title"><svg class="ui-icon" aria-hidden="true"><use href="#ui-flask"></use></svg>Hồ sơ bộ phận để test (admin)</div>
+                            <select id="adminProfileSelect" class="admin-profile-select" style="width:100%; padding:10px; border-radius:8px;"></select>
+                            <p class="guide-empty" style="margin-top:6px;">Dùng lịch ca của bộ phận đã chọn; thao tác thử của admin không được tính vào báo cáo.</p>
+                        </div>
+
+                            <div class="section-title shift-title">
+                                <span>Chọn ca làm việc</span>
+                                <span id="registeredShiftNotice" class="registered-shift-notice" hidden></span>
+                            </div>
+                            <div class="shift-selector">
+                                <input type="radio" name="shift" id="shift1" value="Ca 1" checked>
+                                <label for="shift1" class="shift-option"><span>Ca 1</span></label>
+                                <input type="radio" name="shift" id="shift2" value="Ca 2">
+                                <label for="shift2" class="shift-option"><span>Ca 2</span></label>
+                                <input type="radio" name="shift" id="shift3" value="Gãy">
+                                <label for="shift3" class="shift-option"><span>Gãy</span></label>
+                            </div>
+
+                            <div class="action-buttons">
+                                <button class="btn btn-in" data-checkin-action onclick="checkin('in')"><span class="action-dot" aria-hidden="true"></span>Vào ca</button>
+                                <button class="btn btn-out" data-checkin-action onclick="checkin('out')"><span class="action-dot" aria-hidden="true"></span>Ra ca</button>
+                            </div>
+                        </div>
+
+                        <div class="attendance-mode-panel" id="swapCard" data-attendance-mode-panel="swap" hidden>
+                            <div class="segmented-tabs swap-mode-tabs" role="tablist" aria-label="Cách đổi ca">
+                                <button type="button" class="segment-button is-active" data-swap-mode="self" role="tab" aria-selected="true">Ca của tôi</button>
+                                <button type="button" class="segment-button" data-swap-mode="partner" role="tab" aria-selected="false">Với đồng nghiệp</button>
+                            </div>
+                            <div class="form-stack">
+                                <label>Ngày đổi
+                                    <input type="date" id="swapDateInput" style="width:100%; padding:10px; border-radius:8px; margin-top:4px;">
+                                </label>
+                                <div class="swap-mode-panel is-active" data-swap-mode-panel="self">
+                                    <div class="shift-swap-grid">
+                                        <label>Ca đang xếp
+                                            <select id="selfFromShift" style="width:100%; padding:10px; border-radius:8px; margin-top:4px;"></select>
+                                        </label>
+                                        <label>Chuyển sang
+                                            <select id="selfToShift" style="width:100%; padding:10px; border-radius:8px; margin-top:4px;"></select>
+                                        </label>
+                                    </div>
+                                    <button class="btn btn-primary btn-small" style="width:100%; margin-top:10px;" onclick="createPersonalShiftChange()">Đăng ký ca mới</button>
+                                </div>
+                                <div class="swap-mode-panel" data-swap-mode-panel="partner" hidden>
+                                    <label>Đồng nghiệp
+                                        <select id="swapPartnerSelect" style="width:100%; padding:10px; border-radius:8px; margin-top:4px;"></select>
+                                    </label>
+                                    <div class="shift-swap-grid">
+                                        <label>Ca của tôi
+                                            <select id="swapMyShift" style="width:100%; padding:10px; border-radius:8px; margin-top:4px;"></select>
+                                        </label>
+                                        <label>Ca đồng nghiệp
+                                            <select id="swapPartnerShift" style="width:100%; padding:10px; border-radius:8px; margin-top:4px;"></select>
+                                        </label>
+                                    </div>
+                                    <button class="btn btn-primary btn-small" style="width:100%; margin-top:10px;" onclick="createSwap()">Xác nhận đổi</button>
+                                </div>
+                            </div>
+                            <div id="swapList" class="request-list"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="app-tab-panel" data-tab-panel="requests" aria-labelledby="tabRequests" hidden>
+                    <div class="section-heading">
+                        <div>
+                            <p class="eyebrow">Tiện ích nhân viên</p>
+                            <h2>Gửi yêu cầu</h2>
+                        </div>
+                        <p>Chọn đúng nghiệp vụ, không cần cuộn tìm biểu mẫu.</p>
+                    </div>
+                    <div class="segmented-tabs request-type-tabs" role="tablist" aria-label="Loại yêu cầu">
+                        <button type="button" class="segment-button is-active" data-request-tab="off" role="tab" aria-selected="true">Nghỉ OFF</button>
+                        <button type="button" class="segment-button" data-request-tab="late" role="tab" aria-selected="false">Vào muộn</button>
+                    </div>
+
+                    <div class="request-panel is-active" data-request-panel="off">
+                        <div class="card" id="offRequestCard">
+                            <h3><svg class="ui-icon" aria-hidden="true"><use href="#ui-calendar"></use></svg>Đăng ký nghỉ (OFF)</h3>
+                            <p class="guide-empty">Cần lý do khi OFF từ 2 ngày liên tiếp hoặc tổng nghỉ trong tháng từ 5 ngày.</p>
+                            <div class="form-stack">
+                                <input type="date" id="offDateInput" style="padding:10px; border-radius:8px;">
+                                <div id="offSelectedDates" class="vn-chips"></div>
+                                <select id="offReasonSelect" aria-label="Lý do nghỉ OFF" style="padding:10px; border-radius:8px;">
+                                    <option value="">— Chọn lý do (nếu cần) —</option>
+                                </select>
+                                <button class="btn btn-primary btn-small" onclick="registerOff()">Đăng ký OFF</button>
+                            </div>
+                            <div id="offList" class="request-list"></div>
+                        </div>
+                    </div>
+
+                    <div class="request-panel" data-request-panel="late" hidden>
+                        <div class="card" id="lateRequestCard">
+                            <h3><svg class="ui-icon" aria-hidden="true"><use href="#ui-clock"></use></svg>Xin vào muộn</h3>
+                            <p class="guide-empty">Ngày đăng ký sẽ được ghi nhận là vào trễ có phép.</p>
+                            <div class="form-stack">
+                                <input type="date" id="lateDateInput" style="padding:10px; border-radius:8px;">
+                                <input type="text" id="lateReasonInput" aria-label="Lý do vào muộn" placeholder="Nhập lý do (vd: kẹt xe, việc gia đình)" style="padding:10px; border-radius:8px;">
+                                <button class="btn btn-primary btn-small" onclick="registerLate()">Gửi xin vào muộn</button>
+                            </div>
+                            <div id="lateList" class="request-list"></div>
+                        </div>
+                    </div>
+
+                </section>
+
+                <section class="app-tab-panel" data-tab-panel="history" aria-labelledby="tabHistory" hidden>
+                    <div class="card history">
+                        <div class="history-toolbar">
+                            <div>
+                                <p class="eyebrow">Nhật ký cá nhân</p>
+                                <h2>Lịch sử chấm công</h2>
+                            </div>
+                            <div class="history-date-picker">
+                                <input type="date" id="historyDateInput" aria-label="Chọn ngày xem lịch sử chấm công">
+                                <button type="button" class="btn btn-primary btn-small" onclick="goToTodayHistory()">Hôm nay</button>
+                            </div>
+                        </div>
+                        <div id="history"></div>
+                    </div>
+                </section>
+
+                <section class="app-tab-panel" data-tab-panel="profile" aria-labelledby="tabProfile" hidden>
+                    <div class="section-heading">
+                        <div>
+                            <p class="eyebrow">Thiết bị & tài khoản</p>
+                            <h2>Cá nhân</h2>
+                        </div>
+                    </div>
+                    <div class="card profile-actions">
+                        <div class="profile-identity">
+                            <strong id="profileUserName">Nhân viên</strong>
+                            <span id="profileUserRole">Bộ phận</span>
+                            <span id="profileUserBranch">Chi nhánh</span>
+                        </div>
+                        <div class="profile-action-copy">
+                            <strong>Nhắc chấm công</strong>
+                            <span>Nhận thông báo nhắc chấm ra ca trên thiết bị này.</span>
+                        </div>
+                        <button class="btn btn-primary" id="pushBtn" onclick="enablePushReminders()"><svg class="ui-icon" aria-hidden="true"><use href="#ui-bell"></use></svg>Bật nhắc chấm ra ca</button>
+                        <button class="btn btn-logout" onclick="logout()">Đăng xuất tài khoản</button>
+                    </div>
+                </section>
+
+                <section class="app-tab-panel" data-tab-panel="admin" id="adminTabPanel" aria-labelledby="tabAdmin" hidden>
+                    <div class="section-heading">
+                        <div>
+                            <p class="eyebrow">Dành cho quản trị viên</p>
+                            <h2>Quản lý chấm công</h2>
+                        </div>
+                    </div>
+                    <div class="segmented-tabs admin-segments" role="tablist" aria-label="Công cụ quản lý">
+                        <button type="button" class="segment-button is-active" data-admin-tab="overview" role="tab" aria-selected="true">Tổng quan</button>
+                        <button type="button" class="segment-button" data-admin-tab="audit" role="tab" aria-selected="false">Tra cứu log</button>
+                    </div>
+                    <div class="card admin-panel" id="adminPanel" data-admin-panel="overview">
+                        <div class="admin-toolbar">
+                            <h3><svg class="ui-icon" aria-hidden="true"><use href="#ui-compass"></use></svg>Tổng quan hôm nay</h3>
+                            <button class="btn btn-primary btn-small" onclick="loadAdminDashboard()">Làm mới</button>
+                        </div>
+                        <div id="adminDashboard"></div>
+                    </div>
+                    <div class="card admin-panel" id="adminAuditCard" data-admin-panel="audit" hidden>
+                        <h3><svg class="ui-icon" aria-hidden="true"><use href="#ui-search"></use></svg>Tra cứu log nhân viên</h3>
+                        <p class="guide-empty">Kết quả gồm chấm công, nghỉ, đổi ca và lỗi trong ngày đã chọn.</p>
+                        <div class="form-stack">
+                            <input type="text" id="auditUsernameInput" placeholder="Tên đăng nhập (vd: admin)" style="padding:10px; border-radius:8px;">
+                            <div class="audit-date-row">
+                                <input type="date" id="auditDateInput" min="2025-01-01" style="padding:10px; border-radius:8px;">
+                                <button class="btn btn-primary btn-small" onclick="loadAuditLog()">Tra cứu</button>
+                            </div>
+                            <div id="auditSelectedDates" class="vn-chips"></div>
+                        </div>
+                        <div id="auditLogResult" class="request-list"></div>
+                    </div>
+                </section>
+            </main>
+
+            <nav class="bottom-nav" aria-label="Điều hướng chính">
+                <button type="button" class="bottom-nav-item is-active" id="tabAttendance" data-app-tab="attendance" aria-label="Chấm công" aria-current="page">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 7v5l3 2"></path></svg>
+                    <span>Chấm công</span>
+                </button>
+                <button type="button" class="bottom-nav-item" id="tabRequests" data-app-tab="requests" aria-label="Yêu cầu">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6z"></path><path d="M9 8h6M9 12h6M9 16h4"></path></svg>
+                    <span>Yêu cầu</span>
+                </button>
+                <button type="button" class="bottom-nav-item" id="tabHistory" data-app-tab="history" aria-label="Lịch sử">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.7L4 8.6"></path><path d="M4 4v4.6h4.6M12 8v4l2.5 1.5"></path></svg>
+                    <span>Lịch sử</span>
+                </button>
+                <button type="button" class="bottom-nav-item" id="tabProfile" data-app-tab="profile" aria-label="Cá nhân">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5.5 20a6.5 6.5 0 0 1 13 0"></path></svg>
+                    <span>Cá nhân</span>
+                </button>
+                <button type="button" class="bottom-nav-item" id="tabAdmin" data-app-tab="admin" aria-label="Quản lý" hidden>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-8h5v8M10 20V4h5v16M16 20v-11h4v11"></path></svg>
+                    <span>Quản lý</span>
+                </button>
+            </nav>
+        </div>
+    </div>
+
+    <script src="script.js?v=20260801-mobile-tabs"></script>
+</body>
+</html>

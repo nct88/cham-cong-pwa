@@ -1,0 +1,34 @@
+[
+  {
+    "username": "cashier1",
+    "name": "Thu ngân 1",
+    "role": "Thu ngân",
+    "type": "in",
+    "shift": "Full",
+    "time": "08:01:12",
+    "datetime": "2026-01-15 08:01:12",
+    "attempt": 1,
+    "is_recheck": false,
+    "effective": true,
+    "latitude": 10.762622,
+    "longitude": 106.660172,
+    "distance": 12,
+    "accuracy": 8
+  },
+  {
+    "username": "cashier1",
+    "name": "Thu ngân 1",
+    "role": "Thu ngân",
+    "type": "out",
+    "shift": "Full",
+    "time": "20:02:05",
+    "datetime": "2026-01-15 20:02:05",
+    "attempt": 1,
+    "is_recheck": false,
+    "effective": true,
+    "latitude": 10.762622,
+    "longitude": 106.660172,
+    "distance": 9,
+    "accuracy": 6
+  }
+]

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "tool": "PowerShell review-gated PHP/static deploy candidate",
+  "candidateCommand": "scripts/New-DeployCandidate.ps1",
+  "productionManifestCommand": "scripts/Get-ProductionManifest.ps1",
+  "deployCommand": "scripts/Deploy-Production.ps1",
+  "remoteApply": "scripts/remote_apply.sh",
+  "artifact": "releases/<version>/dung.pro-<version>.tar.gz",
+  "productionRoot": "/var/www/dung.pro",
+  "defaultMode": "review-only",
+  "requiresExplicitApply": true,
+  "requiresApprovalSha256": true
+}
+
